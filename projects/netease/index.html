@@ -47,22 +47,90 @@
         <div><span class="case-no">01 / AI APPLICATION</span><h2>Text2SQL</h2></div>
         <p class="case-lead">围绕速度、准确性与安全性，推动内部 Text2SQL 能力从前期 Agent Demo 演进为实际使用的 MCP Tool。</p>
       </header>
-      <div class="case-layout">
-        <div class="case-copy">
-          <article><h3>模型切换与上线</h3><p>将 Stage 1 的选表、意图检测等模型由 Haiku 切换至 DeepSeek Flash，完成 A/B Test、灰度验证与上线落地。</p></article>
-          <article><h3>调用效果优化</h3><p>优化提示词设计与缓存命中效率，并新增渐进式披露接口，按知识域向 Agent 提供改写参考。</p></article>
-          <article><h3>权限与保密边界</h3><p>完善提示词内的权限约束与接口返回内容的保密控制，让工具在企业数据边界内稳定工作。</p></article>
+      <figure class="query-flow" aria-label="Text2SQL 两阶段查询流程">
+        <figcaption><span>用户提问</span>“上个月有多少条任务单？”</figcaption>
+        <div class="flow-stages">
+          <div class="flow-stage">
+            <h3><small>第一阶段</small>意图识别与选表</h3>
+            <svg viewBox="0 0 360 250" role="img" aria-labelledby="intent-flow-title intent-flow-desc">
+              <title id="intent-flow-title">意图识别与选表</title>
+              <desc id="intent-flow-desc">识别用户的问题。若月份口径不清，向用户询问，收到回答后重新识别意图。意图明确后，选定数据表并进入第二阶段。</desc>
+              <defs>
+                <marker id="flow-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 7 4 1 7" fill="none" stroke="#c9d5d8" stroke-width="1.4"/></marker>
+                <marker id="loop-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 7 4 1 7" fill="none" stroke="#e2cb75" stroke-width="1.4"/></marker>
+              </defs>
+              <g class="flow-wire">
+                <path d="M146 36H217"/>
+                <path class="stage-exit" d="M332 36H361" marker-end="none"/>
+                <path class="stage-exit-mobile" d="M276 56V214"/>
+              </g>
+              <g class="flow-wire loop-wire">
+                <path d="M56 56V141"/>
+                <path d="M185 143V89H112V58"/>
+              </g>
+              <g class="flow-node">
+                <rect x="24" y="16" width="122" height="40" rx="4"/>
+                <rect x="220" y="16" width="112" height="40" rx="4"/>
+              </g>
+              <g class="flow-label">
+                <text x="85" y="36">意图识别</text>
+                <text x="276" y="36">选定数据表</text>
+              </g>
+              <text class="wire-label" x="182" y="27">通过</text>
+              <text class="loop-label" x="69" y="117">需澄清</text>
+              <text class="loop-label" x="126" y="80">重新识别</text>
+              <g class="clarify-node">
+                <rect x="24" y="144" width="216" height="84" rx="4"/>
+                <text class="loop-title" x="38" y="172">请用户澄清</text>
+                <text class="flow-example" x="38" y="192">问：月份按什么口径统计？</text>
+                <text class="flow-example" x="38" y="213">答：按结算月。</text>
+              </g>
+              <text class="wire-label stage-exit-mobile" x="276" y="244">进入第二阶段</text>
+            </svg>
+          </div>
+          <div class="flow-stage">
+            <h3><small>第二阶段</small>SQL 生成与执行</h3>
+            <svg viewBox="0 0 360 250" role="img" aria-labelledby="sql-flow-title sql-flow-desc">
+              <title id="sql-flow-title">SQL 生成、执行与纠错</title>
+              <desc id="sql-flow-desc">根据选定的数据表生成 SQL，依次经过安全审查、权限替换，再执行 SQL。若执行失败，根据报错纠正 SQL，重新经过安全审查和权限替换后再执行。成功后返回数据。</desc>
+              <g class="flow-wire">
+                <path class="stage-entry" d="M0 36H22"/>
+                <path d="M138 36H211"/>
+                <path d="M274 56V79"/>
+                <path d="M274 120V143"/>
+                <path d="M274 184V207"/>
+              </g>
+              <g class="flow-wire loop-wire">
+                <path d="M214 164H141"/>
+                <path d="M80 144V70H236V58"/>
+              </g>
+              <g class="flow-node">
+                <rect x="24" y="16" width="114" height="40" rx="4"/>
+                <rect x="214" y="16" width="120" height="40" rx="4"/>
+                <rect x="214" y="82" width="120" height="38" rx="4"/>
+                <rect x="214" y="146" width="120" height="38" rx="4"/>
+                <rect class="result-node" x="214" y="210" width="120" height="38" rx="19"/>
+                <rect class="correction-node" x="24" y="146" width="114" height="38" rx="4"/>
+              </g>
+              <g class="flow-label">
+                <text x="81" y="36">生成 SQL</text>
+                <text x="274" y="36">安全审查</text>
+                <text x="274" y="101">权限替换</text>
+                <text x="274" y="165">执行 SQL</text>
+                <text class="result-label" x="274" y="229">返回数据</text>
+                <text class="correction-label" x="81" y="165">SQL 纠错</text>
+              </g>
+              <text class="loop-label" x="87" y="89">重新审查</text>
+              <text class="loop-label" x="161" y="155">失败</text>
+              <text class="wire-label" x="301" y="201">成功</text>
+            </svg>
+          </div>
         </div>
-        <div class="trace-panel" aria-label="Text2SQL Agent 渐进查询示意">
-          <div class="trace-top"><span>QUERY TRACE</span><i></i><i></i><i></i></div>
-          <div class="trace-line user">用户：查询上月任务单</div>
-          <div class="trace-line tool"><span>01</span>选表与意图检测</div>
-          <div class="trace-line agent">请确认月份口径，默认为结算月。</div>
-          <div class="trace-line user">用户：结算月，查询</div>
-          <div class="trace-line tool"><span>02</span>权限校验与知识改写</div>
-          <div class="trace-line tool"><span>03</span>执行查询并安全返回</div>
-          <div class="trace-result"><small>DELIVERY</small><strong>Agent Demo → MCP Tool</strong><p>更快 · 更准 · 更安全</p></div>
-        </div>
+      </figure>
+      <div class="case-copy flow-notes">
+        <article><h3>模型切换与上线</h3><p>将 Stage 1 的选表、意图检测等模型由 Haiku 切换至 DeepSeek Flash，完成 A/B Test、灰度验证与上线落地。</p></article>
+        <article><h3>调用效果优化</h3><p>优化提示词设计与缓存命中效率，并新增渐进式披露接口，按知识域向 Agent 提供改写参考。</p></article>
+        <article><h3>权限与保密边界</h3><p>完善提示词内的权限约束与接口返回内容的保密控制，让工具在企业数据边界内稳定工作。</p></article>
       </div>
     </section>
 
